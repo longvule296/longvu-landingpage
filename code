@@ -1,0 +1,220 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { MapPin, Music2, Pause, Play, Volume, VolumeX, Github, Youtube, Gamepad2, Instagram, Twitter } from "lucide-react";
+
+// --- Simple snow effect ----------------------------------------------------
+function Snow() {
+  const [flakes, setFlakes] = useState([] as Array<{ id: number; left: string; duration: number; size: number; delay: number }>);
+  useEffect(() => {
+    const count = 120;
+    const arr = Array.from({ length: count }).map((_, i) => ({
+      id: i,
+      left: `${Math.random() * 100}%`,
+      duration: 8 + Math.random() * 10,
+      size: 2 + Math.random() * 4,
+      delay: Math.random() * 10,
+    }));
+    setFlakes(arr);
+  }, []);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {flakes.map((f) => (
+        <span
+          key={f.id}
+          className="absolute top-[-10px] rounded-full bg-white/90 shadow"
+          style={{
+            left: f.left,
+            width: f.size,
+            height: f.size,
+            filter: "blur(0.5px)",
+            animation: `fall ${f.duration}s linear ${f.delay}s infinite`,
+            opacity: 0.8,
+          }}
+        />
+      ))}
+      <style>{`
+        @keyframes fall {
+          0% { transform: translateY(-5vh) translateX(0); opacity: .9; }
+          100% { transform: translateY(110vh) translateX(10px); opacity: .9; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+// --- Audio Player ----------------------------------------------------------
+function MiniAudio({ src }: { src: string }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [vol, setVol] = useState(0.6);
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    audioRef.current.volume = vol;
+  }, [vol]);
+
+  const togglePlay = () => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (playing) {
+      el.pause();
+      setPlaying(false);
+    } else {
+      el.play();
+      setPlaying(true);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-white/8 backdrop-blur px-3 py-2 shadow-lg border border-white/10">
+      <button
+        onClick={togglePlay}
+        className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 hover:bg-white/20 transition"
+        aria-label={playing ? "Pause" : "Play"}
+      >
+        {playing ? <Pause size={18} /> : <Play size={18} />}
+      </button>
+      <Music2 size={18} />
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.01}
+        value={muted ? 0 : vol}
+        onChange={(e) => setVol(parseFloat(e.target.value))}
+        className="w-28 accent-white/90"
+      />
+      <button
+        onClick={() => setMuted((m) => !m)}
+        className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 hover:bg-white/20 transition"
+        aria-label={muted ? "Unmute" : "Mute"}
+      >
+        {muted ? <VolumeX size={18} /> : <Volume size={18} />}
+      </button>
+      <audio ref={audioRef} src={src} muted={muted} preload="metadata" />
+    </div>
+  );
+}
+
+// --- Social Icon Button ----------------------------------------------------
+function Social({ href, children, label }: { href: string; children: React.ReactNode; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur border border-white/10 shadow transition"
+    >
+      {children}
+    </a>
+  );
+}
+
+// --- Main Page -------------------------------------------------------------
+export default function LandingLongVu() {
+  // Thay đổi theo yêu cầu
+  const NAME = "Long Vũ";
+  const TAGLINE = "Designer | Developer";
+  const LOCATION = "VietNam / Binh Hoa City";
+  const AUDIO = "https://www.youtube.com/watch?v=XsbtP2bTfNw&list=RDXsbtP2bTfNw&start_radio=1.mp3"; // thay bằng nhạc của bạn
+  const BG = "https://images.unsplash.com/photo-1520975922284-2aa4e306d4f3?q=80&w=2069&auto=format&fit=crop"; // ảnh nền
+  const AVATAR = "https://i.pravatar.cc/240?img=23"; // avatar
+
+  const bgStyle = useMemo(() => ({
+    backgroundImage: `url(${BG})`,
+  }), [BG]);
+
+  return (
+    <div className="relative min-h-screen w-full overflow-hidden text-white">
+      {/* Background */}
+      <div
+        className="absolute inset-0 bg-cover bg-center scale-105"
+        style={bgStyle}
+      />
+      <div className="absolute inset-0 bg-gradient-to-br from-red-900/70 via-black/70 to-black/80" />
+
+      {/* Floating Elements */}
+      <Snow />
+
+      {/* Content */}
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 py-10 gap-6">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="mt-8 grid w-full grid-cols-1 gap-8 md:grid-cols-[220px_1fr]"
+        >
+          {/* Avatar card */}
+          <div className="mx-auto md:mx-0">
+            <div className="relative h-[220px] w-[220px] rounded-full bg-white/10 p-2 backdrop-blur border border-white/10 shadow-2xl">
+              <div className="h-full w-full overflow-hidden rounded-full ring-4 ring-white/20">
+                <img src={AVATAR} alt="avatar" className="h-full w-full object-cover" />
+              </div>
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs backdrop-blur border border-white/10">online</div>
+            </div>
+          </div>
+
+          {/* Title block */}
+          <div className="flex flex-col items-center md:items-start gap-4">
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight drop-shadow">{NAME}</h1>
+            <p className="text-lg md:text-xl text-white/80">{TAGLINE}</p>
+            <div className="flex items-center gap-2 text-white/80">
+              <MapPin size={18} />
+              <span>{LOCATION}</span>
+            </div>
+
+            <div className="mt-2">
+              <MiniAudio src={AUDIO} />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Quote / Lyrics card */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="w-full rounded-2xl border border-white/10 bg-white/5 px-6 py-6 backdrop-blur shadow-xl"
+        >
+          <h2 className="mb-2 text-2xl font-semibold">Lyrics:</h2>
+          <p className="text-white/85 leading-relaxed">
+            Còn gì quý hơn ĐỘC LẬP – TỰ DO? • Quên đi niềm riêng, quên đi cả bản thân mình • Cuộn chạy trong lòng • Một dòng máu nóng – dòng máu Lạc Hồng.
+          </p>
+        </motion.div>
+
+        {/* Socials */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.35 }}
+          className="mb-8 flex flex-wrap items-center justify-center gap-4"
+        >
+          <Social href="https://youtube.com" label="YouTube"><Youtube size={22} /></Social>
+          <Social href="https://www.facebook.com/profile.php?id=61579160935916" label="Facebook"><Facebook size={22} /></Social>
+          <Social href="https://zalo.me/so_dien_thoai" label="Zalo">
+            <img src="/zalo-icon.png" alt="Zalo" className="h-6 w-6" />
+          </Social>
+          <Social href="https://m.me/username_fb" label="Messenger">
+            <img src="/messenger-icon.png" alt="Messenger" className="h-6 w-6" />
+          </Social>
+          <Social href="https://instagram.com" label="Instagram"><Instagram size={22} /></Social>
+          <Social href="https://twitter.com" label="Twitter"><Twitter size={22} /></Social>
+        </motion.div>
+      </div>
+
+      {/* Subtle grid overlay */}
+      <svg className="pointer-events-none absolute inset-0 opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="0.5" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+  );
+}
